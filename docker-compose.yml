@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: test-postgres
+    environment:
+      POSTGRES_DB: # wait
+      POSTGRES_USER: # wait
+      POSTGRES_PASSWORD: # wait
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

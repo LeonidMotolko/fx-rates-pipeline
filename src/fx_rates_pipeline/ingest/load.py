@@ -49,9 +49,15 @@ def run(start: date | None = None, end: date | None = None) -> int:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Load ECB exchange rates into raw.fx_rates")
-    parser.add_argument("--start", type=date.fromisoformat, help="YYYY-MM-DD; default: last loaded date")
-    parser.add_argument("--end", type=date.fromisoformat, help="YYYY-MM-DD; default: today")
+    parser = argparse.ArgumentParser(
+        description="Load ECB exchange rates into raw.fx_rates"
+    )
+    parser.add_argument(
+        "--start", type=date.fromisoformat, help="YYYY-MM-DD; default: last loaded date"
+    )
+    parser.add_argument(
+        "--end", type=date.fromisoformat, help="YYYY-MM-DD; default: today"
+    )
     args = parser.parse_args()
     run(args.start, args.end)
 

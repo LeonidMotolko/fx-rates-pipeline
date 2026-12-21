@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+
 import psycopg
 from dotenv import load_dotenv
 

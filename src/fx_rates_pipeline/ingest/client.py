@@ -1,16 +1,16 @@
 import time
 from datetime import date
+from decimal import Decimal
 
 import httpx
 from pydantic import BaseModel
-
-from decimal import Decimal
 
 BASE_URL = "https://api.frankfurter.dev/v1"
 
 
 class RatesResponse(BaseModel):
     """API response: {"base": "EUR", "rates": {"2024-01-02": {"USD": 1.0956, ...}, ...}}"""
+
     base: str
     rates: dict[date, dict[str, Decimal]]
 
@@ -35,7 +35,9 @@ def fetch_rates(start: date, end: date, retries: int = 3) -> RatesResponse:
         if attempt < retries:
             time.sleep(2 * attempt)
 
-    raise RuntimeError(f"Frankfurter API failed after {retries} attempts") from last_error
+    raise RuntimeError(
+        f"Frankfurter API failed after {retries} attempts"
+    ) from last_error
 
 
 def to_rows(resp: RatesResponse) -> list[tuple[date, str, str, Decimal]]:

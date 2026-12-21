@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: fx_rates
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U admin -d fx_rates"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: fx_rates
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ci_password
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Unit and integration tests
+        run: uv run pytest -v
+
+      - name: Load the last two weeks of rates
+        run: uv run python -m fx_rates_pipeline.ingest.load --start "$(date -d '14 days ago' +%F)"
+
+      - name: dbt build (models and data tests)
+        working-directory: dbt/fx
+        run: |
+          uv run dbt deps --profiles-dir .
+          uv run dbt build --profiles-dir .

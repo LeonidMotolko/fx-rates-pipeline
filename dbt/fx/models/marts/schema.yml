@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: dim_currency
+    description: "Currencies present in the data and the period each one covers."
+    columns:
+      - name: currency
+        description: "ISO 4217 currency code."
+        data_tests: [not_null, unique]
+      - name: first_seen_date
+        data_tests: [not_null]
+      - name: last_seen_date
+        data_tests: [not_null]
+
+  - name: fct_fx_daily
+    description: "Daily EUR rate per currency with day-over-day change (incremental)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [rate_date, currency]
+    columns:
+      - name: rate_date
+        data_tests: [not_null]
+      - name: currency
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_currency')
+                field: currency
+      - name: rate
+        data_tests: [not_null]
+      - name: prev_rate
+        description: "Rate on the previous working day; null on the first day of a currency."
+      - name: rate_change_pct
+        description: "Change versus the previous working day, in percent."
+
+  - name: mart_fx_monthly
+    description: "Monthly average, min, max and volatility of each rate."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [month, currency]
+    columns:
+      - name: month
+        data_tests: [not_null]
+      - name: trading_days
+        data_tests: [not_null]

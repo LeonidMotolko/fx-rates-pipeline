@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_fx_rates
+    description: "Typed and normalised exchange rates, one row per date and currency."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [rate_date, base_currency, currency]
+    columns:
+      - name: rate_date
+        data_tests: [not_null]
+      - name: base_currency
+        data_tests: [not_null]
+      - name: currency
+        data_tests: [not_null]
+      - name: rate
+        description: "Units of currency per 1 unit of base_currency."
+        data_tests: [not_null]

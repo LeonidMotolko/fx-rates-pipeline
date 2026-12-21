@@ -1,0 +1,32 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw data loaded by the Python ingest job (src/fx_rates_pipeline/ingest)."
+    schema: raw
+    tables:
+      - name: fx_rates
+        description: "Daily ECB reference rates from the Frankfurter API, one row per date and currency."
+        loaded_at_field: loaded_at
+        freshness:
+          warn_after: {count: 2, period: day}
+          error_after: {count: 4, period: day}
+        columns:
+          - name: rate_date
+            description: "ECB publication date (working days only)."
+            data_tests: [not_null]
+          - name: base
+            description: "Base currency, always EUR."
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ['EUR']
+          - name: currency
+            description: "Quote currency, ISO 4217 code."
+            data_tests: [not_null]
+          - name: rate
+            description: "Units of the quote currency per 1 EUR."
+            data_tests: [not_null]
+          - name: loaded_at
+            description: "When the row was last written by the loader."
